@@ -1,58 +1,44 @@
-
 import logo from "../../../assets/logo.png";
 import css from "./header.module.scss"
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from "../../../context/AuthContext";
-import { logoutRequest } from "../../../api/auth";
-import { FaHome, FaStar, FaCheckSquare, FaUserAlt, FaFolder, FaAt, FaCog, FaCamera, FaUser } from 'react-icons/fa';
+import { FaHome, FaStar, FaUserAlt, FaFolder } from 'react-icons/fa';
 
 
 export default function Header() {
 
     const {user} = useAuth();
-
     const navigate = useNavigate();
-    const logout = () => {
-            logoutRequest(user.token)
-                .then((res) => {
-                    navigate("/login");
-                })
-                .catch((err) => {
-                    console.log(err);
-                    
-                })
-        }
+    const { pathname } = useLocation();
 
+    const options = [
+        { label: "Inicio", path: "/", icon: FaHome },
+        { label: "Pokédex", path: "/pokedex", icon: FaFolder },
+        { label: "Favoritos", path: "/userPage", icon: FaStar },
+    ];
 
     return(
             <nav className={css.navbarContainer}>
-                <div className="p-5 items-center">
-                    <img src={logo} alt="Logo" className="w-48 justify-stretch"/>
-                </div>
-                <div className="p-5 items-center">
-                    <h1 className="text-black w-10">POKEDEX WEB</h1>
-                </div>
+                <button className={css.brand} onClick={() => navigate('/')}>
+                    <img src={logo} alt="Logo" className={css.logo}/>
+                    <span className={css.brandText}>Pokédex Web</span>
+                </button>
                 <div className={css.nav}>
-                    <button className={css.option} onClick={() => navigate('/pokedex')}>
-                        <FaFolder className={css.icon} />
-                        <strong>Pokedex</strong>
+                    {options.map(({ label, path, icon: Icon }) => (
+                        <button
+                            key={label}
+                            className={`${css.option} ${pathname === path ? css.active : ""}`}
+                            onClick={() => navigate(path)}
+                        >
+                            <Icon className={css.icon} />
+                            <span>{label}</span>
+                        </button>
+                    ))}
+                    <button className={css.userButton} onClick={() => navigate(user ? '/userPage' : '/login')}>
+                        <FaUserAlt className={css.icon}/>
+                        <span>{user ? user.username : "Inicia sesión"}</span>
                     </button>
-                    <button className={css.option}>
-                        <FaStar className={css.icon} />
-                        <strong>Favoritos</strong>
-                    </button>
-                    <button className={css.option} onClick={() => 
-                        {if(!user){
-                            navigate('/login')
-                        }else{
-                            navigate('/userPage')
-                        }}}>
-                        <FaUserAlt className={css.iconHover}/>
-                        <strong>{user ? user.username : "Inicia sesión"}</strong>   
-                    </button>
-                    
                 </div>
             </nav>
-        
     )
 }

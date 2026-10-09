@@ -15,10 +15,9 @@ function App () {
           <Route path="/" element={<HomePage/>} />
           <Route path="/Login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage/>} />
-          
+          <Route path="/pokedex" element={<Pokedex/>} />
 
           <Route element={<ProtectedRoute/>}>
-            <Route path="/pokedex" element={<Pokedex/>} />
             <Route path="/favorite" element={<h1>Favorites</h1>} />
             <Route path="/userPage" element={<UserPage/>} />
           </Route>

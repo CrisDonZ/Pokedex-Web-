@@ -1,40 +1,79 @@
-
 .navbarContainer{
-    box-shadow: 0px 5px 0px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 50;
     display: flex;
-    width: 100%;
-    height: 100px;
+    align-items: center;
     justify-content: space-between;
-    
+    gap: 16px;
+    width: 100%;
+    min-height: 76px;
+    padding: 10px 32px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+}
+
+.brand{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.logo{
+    height: 48px;
+    width: auto;
+}
+.brandText{
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--ink);
 }
 
 .nav{
-
-    width: 100%;
     display: flex;
-    justify-content: right;
     align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
 }
-.option{
-
-    width: 120px;
-    height: 100%;
-    justify-items: center;
-    color: black;
+.option, .userButton{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-weight: 500;
+    font-size: 0.95rem;
+    color: var(--ink);
+    transition: background 0.2s, color 0.2s;
 
     &:hover{
-        
-        background-color: rgb(206, 56, 56);
-        .iconHover{
-            filter: invert(100%) brightness(1.5) sepia(70%) saturate(200%);
-        }
-        color: white;
-        transition: 200ms;
+        background: #fdecea;
+        color: var(--poke-red);
     }
 }
-.iconHover{
-    width: 20px;
-    height: 20px;
+.active{
+    background: var(--poke-red);
+    color: white;
+
+    &:hover{
+        background: var(--poke-red-dark);
+        color: white;
+    }
+}
+.userButton{
+    margin-left: 8px;
+    border: 1.5px solid var(--border);
+    text-transform: capitalize;
+}
+.icon{
+    width: 16px;
+    height: 16px;
 }
 
-
+@media (max-width: 640px){
+    .navbarContainer{ padding: 10px 16px; justify-content: center; }
+    .brandText{ display: none; }
+    .option span{ display: none; }
+}

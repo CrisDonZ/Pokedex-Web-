@@ -1,17 +1,12 @@
 import axios from "axios";
 
-// URL CORRECTA - usa la URL EXACTA de tu Render
-const backendURL = "https://pokedex-web-z4yg.onrender.com/api";
+// Por defecto usa "/api" (mismo origen: Nginx en Docker o el proxy de Vite en desarrollo).
+// Para apuntar a otro backend, define VITE_API_URL al construir (p. ej. https://mi-backend.com/api).
+const backendURL = import.meta.env.VITE_API_URL || "/api";
 
 const instance = axios.create({
     baseURL: backendURL,
     withCredentials: true,
-});
-
-// Agrega interceptores para debug
-instance.interceptors.request.use(config => {
-    console.log('🔧 Making request to:', config.baseURL + config.url);
-    return config;
 });
 
 export default instance;

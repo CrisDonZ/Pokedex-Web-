@@ -2,184 +2,159 @@
 @tailwind components;
 @tailwind utilities;
 
-body{
-    background-color: rgb(218, 65, 65);
-    color: white;
-    font-family: Arial;
-    
-    &::-webkit-scrollbar {
-        width: 14px;
-    }
-    
-    &::-webkit-scrollbar-thumb {
-        background-color: rgb(219, 219, 219);
-        border-radius: 10px;
-        border: 3px solid #272727;
-    }
-    
-    &::-webkit-scrollbar-track {
-        background-color: #272727;
-    }
-    
-
-    &::-webkit-scrollbar-button {
-        height: 16px;;
-        background-color: #272727;
-        background-repeat: no-repeat;
-        background-position: center;
-    }
-    
-    &::-webkit-scrollbar-button:single-button:vertical:decrement {
-        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='18 15 12 9 6 15'></polyline></svg>");
-    }
-    
-    &::-webkit-scrollbar-button:single-button:vertical:increment {
-        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
-    }
+:root{
+    --poke-red: #e3350d;
+    --poke-red-dark: #b5280a;
+    --poke-yellow: #ffcb05;
+    --poke-blue: #2a75bb;
+    --ink: #1f2933;
+    --muted: #6b7280;
+    --surface: #ffffff;
+    --bg: #f4f5f7;
+    --border: #e5e7eb;
+    --radius: 16px;
+    --shadow: 0 10px 30px -12px rgba(31, 41, 51, 0.25);
+    --font-body: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Baloo 2', 'Nunito', sans-serif;
 }
 
-/* boton login justificado en el centro para que no afecte a los otros inputs */
-.buttonR{
-    background-color: rgba(74, 173, 74, 1);
+body{
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .font-display{
+    font-family: var(--font-display);
+}
+
+body::-webkit-scrollbar { width: 12px; }
+body::-webkit-scrollbar-thumb {
+    background-color: #c9ccd1;
+    border-radius: 10px;
+    border: 3px solid var(--bg);
+}
+body::-webkit-scrollbar-track { background-color: var(--bg); }
+
+/* ---------- Formularios de login / registro ---------- */
+.auth-page{
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    background:
+        radial-gradient(circle at 15% 20%, rgba(255, 203, 5, 0.25), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(42, 117, 187, 0.25), transparent 40%),
+        linear-gradient(135deg, var(--poke-red) 0%, var(--poke-red-dark) 100%);
+}
+.auth-back{
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     color: white;
-    width: 100%;   
-    border-radius: 2px;
-    padding: 10px;
+    font-weight: 500;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.15);
+    transition: background 0.2s;
+    position: absolute;
+    top: 20px;
+    left: 20px;
+}
+.auth-back:hover{ background: rgba(255, 255, 255, 0.3); }
+.auth-card{
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border-radius: 24px;
+    padding: 40px 32px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+}
+.auth-input{
+    width: 100%;
+    padding: 12px 16px;
+    margin: 8px 0 4px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: #f9fafb;
+    color: var(--ink);
+    font-size: 15px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.auth-input:focus{
+    outline: none;
+    border-color: var(--poke-red);
+    box-shadow: 0 0 0 4px rgba(227, 53, 13, 0.15);
+    background: white;
+}
+.auth-error{
+    color: var(--poke-red);
+    font-size: 13px;
+    margin: 0 0 4px 4px;
+}
+
+.buttonR{
+    background-color: var(--poke-red);
+    color: white;
+    width: 100%;
+    border-radius: 12px;
+    padding: 12px;
     margin-top: 20px;
-    margin-bottom: 5px;
+    margin-bottom: 12px;
     border: none;
     cursor: pointer;
     font-size: 16px;
+    font-weight: 600;
+    transition: background 0.2s, transform 0.1s;
 }
+.buttonR:hover{ background-color: var(--poke-red-dark); }
+.buttonR:active{ transform: scale(0.98); }
 
 .card-header{
     text-align: center;
-    justify-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     width: 100%;
+    margin-bottom: 16px;
+}
+.logo{
+    max-width: 180px;
+    margin-bottom: 8px;
 }
 .title{
-    font-size: 32px;
-    font-weight: bold;
-    font-family: 'Poppins', sans-serif;
-    color: #000000;
-    align-items: center;
+    font-size: 30px;
+    font-weight: 700;
+    font-family: var(--font-display);
+    color: var(--ink);
 }
 .p{
     font-size: 15px;
-    font-family:'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
-    color: #000000;
+    color: var(--muted);
 }
 
-.card_content{
-    width: 100%;
-    display: grid;
-    font-family:monospace;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 10px;
-    padding-bottom: 100px;
-    padding-right: 100px;
-    padding-top: 1px;
-    padding-left: 100px;
-    justify-items: center;
-
-}
-
-
-.bg-green{
-    background-color: rgb(77, 228, 165);
-}
-.bg-red{
-    background-color: rgb(228, 77, 77);
-}
-.bg-blue{
-    background-color: rgb(77, 77, 228);
-}
-.bg-yellow{
-    background-color: rgb(228, 228, 77);
-}
-.bg-purple{
-    background-color: rgb(228, 77, 228);
-}
-.bg-orange{
-    background-color: rgb(228, 165, 77);
-}
-.bg-pink{
-    background-color: rgb(228, 77, 165);
-}
-.bg-brown{
-    background-color: rgb(165, 77, 77);
-}
-.bg-gray{
-    background-color: rgb(165, 165, 165);
-}
-.bg-black{
-    background-color: rgb(77, 77, 77);
-}
-.bg-white{
-    background-color: rgb(255, 255, 255);
-}
-.bg.all{
-    background-color: rgb(77, 228, 165);
-}
-
-/* Por tipos de pokemon */
-.color-fire{
-    background-color: rgb(255, 0, 0);
-}
-.color-water{
-    background-color: rgb(0, 0, 255);
-}
-.color-grass{
-    background-color: rgb(0, 255, 0);
-}
-.color-electric{
-    background-color: rgb(255, 255, 0);
-}
-.color-ice{
-    background-color: rgb(0, 255, 255);
-}
-.color-fighting{
-    background-color: rgb(255, 0, 255);
-}
-.color-poison{
-    background-color: rgb(128, 0, 128);
-}
-.color-ground{
-    background-color: rgb(255, 165, 0);
-}
-.color-flying{
-    background-color: rgb(135, 206, 235);
-}
-.color-psychic{
-    background-color: rgb(255, 20, 147);
-}
-.color-bug{
-    background-color: rgb(0, 128, 0);
-}
-.color-rock{
-    background-color: rgb(139, 69, 19);
-}
-.color-ghost{
-    background-color: rgb(128, 0, 0);
-}
-.color-steel{
-    background-color: rgb(192, 192, 192);
-}
-.color-fairy{
-    background-color: rgb(255, 182, 193);
-}
-.color-normal{
-    background-color: rgb(169, 169, 169);
-}
-.color-dark{
-    background-color: rgb(0, 0, 0);
-}
-.color-dragon{
-    background-color: rgb(0, 0, 139);
-}
-.color-unknown{
-    background-color: rgb(128, 128, 128);
-}
-.color-shadow{
-    background-color: rgb(128, 128, 128);
-}
+/* ---------- Colores por tipo de Pokémon ---------- */
+.color-normal{ background-color: #a8a77a; }
+.color-fire{ background-color: #ee8130; }
+.color-water{ background-color: #6390f0; }
+.color-electric{ background-color: #f7d02c; color: #3b3200 !important; }
+.color-grass{ background-color: #7ac74c; }
+.color-ice{ background-color: #96d9d6; color: #0f3d3b !important; }
+.color-fighting{ background-color: #c22e28; }
+.color-poison{ background-color: #a33ea1; }
+.color-ground{ background-color: #e2bf65; color: #3d2f08 !important; }
+.color-flying{ background-color: #a98ff3; }
+.color-psychic{ background-color: #f95587; }
+.color-bug{ background-color: #a6b91a; }
+.color-rock{ background-color: #b6a136; }
+.color-ghost{ background-color: #735797; }
+.color-dragon{ background-color: #6f35fc; }
+.color-dark{ background-color: #705746; }
+.color-steel{ background-color: #b7b7ce; color: #26263a !important; }
+.color-fairy{ background-color: #d685ad; }
+.color-unknown, .color-shadow{ background-color: #68a090; }

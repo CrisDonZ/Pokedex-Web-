@@ -1,19 +1,10 @@
 import app from "./app.js";
 import { connectDB } from "./db.js";
-import "dotenv/config";
-import express from "express";
+import { PORT } from "./config.js";
 
-const port = process.env.PORT || 5000;
-connectDB();
+await connectDB();
 
-// Middlewares
-app.use(express.json());
-app.use(express.static('public'));
-
-// Configuración específica para Render
-const server = app.listen(port, '0.0.0.0', () => {
-    const host = server.address().address;
-    const port = server.address().port;
-    console.log(`Server running at http://${host}:${port}`);
-
+const server = app.listen(PORT, '0.0.0.0', () => {
+    const { address, port } = server.address();
+    console.log(`Server running at http://${address}:${port}`);
 });

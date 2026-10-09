@@ -2,58 +2,64 @@ import {useForm} from "react-hook-form"
 import { useAuth } from "../context/AuthContext.jsx";
 import  {useEffect} from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { FaArrowLeft } from "react-icons/fa";
 import logo from "../assets/logo.png";
 
 function RegisterPage () {
     const {register, handleSubmit, formState:{errors}} = useForm();
     const {signup, isAuthenticated, errors: registerErrors = []} = useAuth()
     const navigate = useNavigate()
+
     useEffect(() => {
         if(isAuthenticated) {
-            navigate("/register")
+            navigate("/")
         }
-    }, [isAuthenticated]);
+    }, [isAuthenticated, navigate]);
+
     const onSubmit = handleSubmit(async values => {
       signup(values)
     });
-    
+
   return (
-    <div className="flex h-[calc(115vh-100px)] items-center justify-center">
-      <div className="bg-zinc-50 position:absolute top-1/2 left-1/2 w-full max-w-md p-10 rounded-md shadow-lg">
+    <div className="auth-page">
+      <Link to="/" className="auth-back">
+        <FaArrowLeft /> Volver al inicio
+      </Link>
+
+      <div className="auth-card">
         {
           registerErrors.map((error, i) => (
-              <div className="bg-red-500 text-white p-2 rounded-md mb-2" key={i}>
+              <div className="bg-red-500 text-white text-center p-2 rounded-xl mb-3 text-sm" key={i}>
                 {error}
               </div>
           ))
         }
         <div className="card-header">
-          <img 
-            src={logo}
-            alt="pokeapi" 
-            className="logo"
-          />
-          <h1 className="title">Register</h1>
+          <Link to="/">
+            <img src={logo} alt="Pokédex Web" className="logo" />
+          </Link>
+          <h1 className="title">Crea tu cuenta</h1>
+          <p className="p">Guarda tus Pokémon favoritos</p>
         </div>
 
           <form onSubmit={onSubmit}>
-              <input type="text"{...register("username", {required: true})}
-              className="w-full bg-zinc-700 text-white px-4 py-2 rounded-md my-2" placeholder="Username"/>
-              {errors.username && (
-                  <p className="text-red-500">Username is required</p>
-              )}
+              <input type="text" {...register("username", {required: true})}
+              className="auth-input" placeholder="Nombre de usuario"/>
+              {errors.username && <p className="auth-error">El nombre de usuario es obligatorio</p>}
 
-              <input type="email"{...register("email", {required:true})}
-              className="w-full bg-zinc-700 text-white px-4 py-2 rounded-md my-2" placeholder="Email"/>
-              
-              <input type="password"{...register("password", {required:true})}
-              className="w-full bg-zinc-700 text-white px-4 py-2 rounded-md my-2" placeholder="Password"/>
-              <button className="buttonR" type="submit">Register</button>
+              <input type="email" {...register("email", {required:true})}
+              className="auth-input" placeholder="Email"/>
+              {errors.email && <p className="auth-error">El email es obligatorio</p>}
+
+              <input type="password" {...register("password", {required:true, minLength: 6})}
+              className="auth-input" placeholder="Contraseña"/>
+              {errors.password && <p className="auth-error">La contraseña debe tener al menos 6 caracteres</p>}
+
+              <button className="buttonR" type="submit">Registrarse</button>
           </form>
-          <p className="flex gap-x-2 justify-between bg-zinc text-zinc-500"> 
-            Already have an account? <Link to="/login" className="text-blue-500 hover:text-blue-700">Sign in</Link>
-          </p> 
-          
+          <p className="text-center text-sm text-zinc-500">
+            ¿Ya tienes cuenta? <Link to="/login" className="font-semibold text-[var(--poke-red)] hover:underline">Inicia sesión</Link>
+          </p>
       </div>
     </div>
   );

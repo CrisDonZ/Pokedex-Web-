@@ -6,6 +6,10 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Nunito', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Baloo 2"', 'Nunito', 'sans-serif'],
+      },
       animation: {
         'infinite-scroll': 'infinite-scroll 25s linear infinite',
       },

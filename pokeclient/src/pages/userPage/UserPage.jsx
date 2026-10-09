@@ -1,170 +1,133 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import css from './userPage.module.scss';
 import { useNavigate } from "react-router-dom";
-import { logoutRequest } from "../../api/auth.js";
+import { getFavoritesRequest, deleteFavoriteRequest } from "../../api/auth.js";
 import profileUser from '../../assets/profile-user.png';
+import Header from "../home/header/header.jsx";
 import Footer from "../home/footer/footer.jsx";
+import PokeLoader from "../../components/PokeLoader.jsx";
 import { useAuth } from '../../context/AuthContext.jsx';
-import { FaHome, FaUserAlt, FaFolder, FaAt, FaCog, FaCamera, FaHeart } from 'react-icons/fa';
-import axios from "axios";
+import { FaFolder, FaHeart, FaSignOutAlt, FaStar, FaTrashAlt } from 'react-icons/fa';
 
 const UserPage = () => {
-  const { user, logout } = useAuth(); 
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [favorites, setFavorites] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const API_BASE_URL = "https://pokedex-web-z4yg.onrender.com/api";
-
-  const handleLogout = () => {
-    logout(); 
+  const handleLogout = async () => {
+    await logout();
     navigate("/login");
   };
 
   useEffect(() => {
     const fetchFavorites = async () => {
-      const userId = localStorage.getItem("userId");
-      if (!userId) {
-        console.error("Usuario no autenticado");
-        return;
-      }
-
       try {
-        // ✅ URL CORREGIDA - usa la de Render
-        const res = await axios.get(`${API_BASE_URL}/favorites/${userId}`, {
-          withCredentials: true
-        });
-        console.log(res.data);
-        
+        const res = await getFavoritesRequest();
         // Filtrar los valores nulos del array de favoritos
-        const validFavorites = res.data.filter(fav => fav !== null);
-        setFavorites(validFavorites);
-      } catch (error) {
-        console.error("Error al obtener favoritos:", error.response?.data || error.message);
+        setFavorites(res.data.filter(fav => fav !== null));
+      } catch (err) {
+        console.error("Error al obtener favoritos:", err.response?.data || err.message);
+        setError("No se pudieron cargar tus favoritos");
+      } finally {
+        setLoading(false);
       }
     };
 
     fetchFavorites();
   }, []);
 
-  // Función para quitar de favoritos
   const removeFavorite = async (pokemonId) => {
-    const userId = localStorage.getItem("userId");
-    if (!userId) {
-      alert("Usuario no autenticado");
-      return;
-    }
-
     try {
-      // ✅ URL CORREGIDA - para futura implementación de eliminar favoritos
-      const res = await axios.delete(`${API_BASE_URL}/favorites/${userId}/${pokemonId}`, {
-        withCredentials: true
-      });
-      
-      // Actualizar la lista de favoritos localmente
-      setFavorites(favorites.filter(pokemon => pokemon.id !== pokemonId));
-      alert("Pokémon eliminado de favoritos");
-    } catch (error) {
-      console.error("Error al eliminar favorito:", error);
-      alert("Error al eliminar de favoritos");
+      await deleteFavoriteRequest(pokemonId);
+      setFavorites(prev => prev.filter(pokemon => pokemon.id !== pokemonId));
+    } catch (err) {
+      console.error("Error al eliminar favorito:", err);
+      setError("No se pudo eliminar el favorito");
     }
   };
 
-  // Función para obtener el color según el tipo de Pokémon
-  const getTypeColor = (type) => {
-    const typeColors = {
-      normal: '#A8A878',
-      fire: '#F08030',
-      water: '#6890F0',
-      grass: '#78C850',
-      electric: '#F8D030',
-      ice: '#98D8D8',
-      fighting: '#C03028',
-      poison: '#A040A0',
-      ground: '#E0C068',
-      flying: '#A890F0',
-      psychic: '#F85888',
-      bug: '#A8B820',
-      rock: '#B8A038',
-      ghost: '#705898',
-      dark: '#705848',
-      dragon: '#7038F8',
-      steel: '#B8B8D0',
-      fairy: '#EE99AC'
-    };
-    
-    return typeColors[type] || '#68A090'; // Color por defecto
-  };
+  const memberSince = user?.createdAt
+    ? new Date(user.createdAt).toLocaleDateString("es", { month: "long", year: "numeric" })
+    : null;
 
   return (
     <div className={css.container}>
-      <div className={css.header}>
-        <div className={css.userInfo}>
-          <img src={profileUser} alt="User Avatar" className={css.avatar} />
+      <Header />
+
+      <section className={css.banner}>
+        <div className={css.profileCard}>
+          <img src={profileUser} alt="Avatar" className={css.avatar} />
           <div className={css.userDetails}>
-            <strong className={css.username}>{user ? user.username : "Inicia sesión"}</strong>
-            <button onClick={handleLogout}>Cerrar Sesión</button>
-          </div>  
-        </div>
-
-        <div className={css.navbar}>
-          <button className={css.navButton} onClick={() => navigate('/')}>
-            <FaHome className={css.icon} />
-            <span>Inicio</span>
-          </button>
-          <button className={css.navButton} onClick={() => navigate('/pokedex')}>
-            <FaFolder className={css.icon} />
-            <span>Pokedex</span>
-          </button>
-          <button className={css.navButton} onClick={() => navigate('/favorites')}>
-            <FaUserAlt className={css.icon} />
-            <span>Favoritos</span>
-          </button>
-        </div>
-      </div>
-
-      <div className={css.userContent}>
-        <div className={css.userOptions}>
-          <ul>
-            <li><FaUserAlt/> <span>Mis Pokemon</span></li>
-            <li><FaFolder /> <span>Colecciones</span></li>
-            <li><FaAt /> <span>Ajustes de información</span></li>
-            <li><FaCog /> <span>Ajustes de sistema</span></li>
-            <li><FaCamera /><span>Ajustes de privacidad</span> </li>
-          </ul>
-        </div>
-
-        <div className={css.favorites}>
-          <h1>MIS FAVORITOS</h1>
-          <div className={css.listaPokemon}>
-            {favorites.length > 0 ? (
-              favorites.map((pokemon, index) => (
-                <div key={index} className={css.cardPoke}>
-                  <img 
-                    src={pokemon.image} 
-                    alt={pokemon.name} 
-                    className={css.imgPoke}
-                  />
-                  <div className={css.subCardPoke}>
-                    <div className={css.cardInfo}>
-                      <div className={css.idCard}>#{pokemon.id.toString().padStart(3, '0')}</div>
-                      <h2 className={css.nameCard}>{pokemon.name}</h2>
-                      <button 
-                        className={css.removeFavoriteButton}
-                        onClick={() => removeFavorite(pokemon.id)}
-                      >
-                        <FaHeart /> Quitar de favoritos
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p>No tienes Pokémon favoritos aún.</p>
-            )}
+            <h1 className={css.username}>{user?.username}</h1>
+            <p className={css.email}>{user?.email}</p>
+            {memberSince && <p className={css.since}>Entrenador desde {memberSince}</p>}
+          </div>
+          <div className={css.stats}>
+            <div className={css.stat}>
+              <strong>{favorites.length}</strong>
+              <span>Favoritos</span>
+            </div>
           </div>
         </div>
+      </section>
+
+      <div className={css.userContent}>
+        <aside className={css.userOptions}>
+          <button className={`${css.menuItem} ${css.menuActive}`}>
+            <FaStar /> <span>Mis favoritos</span>
+          </button>
+          <button className={css.menuItem} onClick={() => navigate('/pokedex')}>
+            <FaFolder /> <span>Explorar Pokédex</span>
+          </button>
+          <button className={`${css.menuItem} ${css.menuDanger}`} onClick={handleLogout}>
+            <FaSignOutAlt /> <span>Cerrar sesión</span>
+          </button>
+        </aside>
+
+        <section className={css.favorites}>
+          <div className={css.sectionHeader}>
+            <h2>Mis favoritos</h2>
+            {favorites.length > 0 && <span className={css.count}>{favorites.length}</span>}
+          </div>
+
+          {error && <p className={css.error}>{error}</p>}
+
+          {loading ? (
+            <PokeLoader text="Cargando favoritos..." />
+          ) : favorites.length > 0 ? (
+            <div className={css.listaPokemon}>
+              {favorites.map((pokemon) => (
+                <div key={pokemon.id} className={css.cardPoke}>
+                  <div className={css.imageBox}>
+                    <span className={css.idCard}>#{pokemon.id.toString().padStart(3, '0')}</span>
+                    <img src={pokemon.image} alt={pokemon.name} className={css.imgPoke} />
+                  </div>
+                  <div className={css.cardInfo}>
+                    <h3 className={css.nameCard}>{pokemon.name.replace(/-/g, " ")}</h3>
+                    <button
+                      className={css.removeFavoriteButton}
+                      onClick={() => removeFavorite(pokemon.id)}
+                    >
+                      <FaTrashAlt /> Quitar
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className={css.empty}>
+              <FaHeart className={css.emptyIcon} />
+              <p>Todavía no tienes Pokémon favoritos.</p>
+              <button className={css.emptyButton} onClick={() => navigate('/pokedex')}>
+                Ir a la Pokédex
+              </button>
+            </div>
+          )}
+        </section>
       </div>
-      
+
       <Footer/>
     </div>
   );

@@ -3,7 +3,7 @@ import User from "../models/users.model.js";
 //controlador para obtener todos los usuarios
 export const getUsers = async (req, res) => {
     try {
-        const users = await User.find();
+        const users = await User.find().select("-password");
         res.json(users);
     } catch (error) {
         console.error(error);

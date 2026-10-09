@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import { registerRequest, loginRequest, verifyTokenRequest } from "../api/auth.js";
+import { registerRequest, loginRequest, verifyTokenRequest, logoutRequest } from "../api/auth.js";
 import Cookies from "js-cookie";
 
 export const AuthContext = createContext();
@@ -10,101 +10,72 @@ export const useAuth = () => {
     return context;
 }
 
+// Normaliza los errores del backend: zod devuelve un array, el resto { message }
+const parseErrors = (error, fallback) => {
+    const data = error.response?.data;
+    if (Array.isArray(data)) return data;
+    if (data?.message) return [data.message];
+    return [fallback];
+};
+
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [errors, setErrors] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    // ✅ Persistir el estado en localStorage
-    useEffect(() => {
-        const savedUser = localStorage.getItem('authUser');
-        const savedAuth = localStorage.getItem('isAuthenticated');
-        
-        if (savedUser && savedAuth === 'true') {
-            setUser(JSON.parse(savedUser));
-            setIsAuthenticated(true);
-        }
-        setLoading(false);
-    }, []);
-
-    // ✅ Guardar en localStorage cuando cambie el estado
-    useEffect(() => {
-        if (user && isAuthenticated) {
-            localStorage.setItem('authUser', JSON.stringify(user));
-            localStorage.setItem('isAuthenticated', 'true');
-        } else {
-            localStorage.removeItem('authUser');
-            localStorage.removeItem('isAuthenticated');
-        }
-    }, [user, isAuthenticated]);
+    const clearSession = () => {
+        Cookies.remove('token');
+        setUser(null);
+        setIsAuthenticated(false);
+    };
 
     const signup = async (userData) => {
         try {
             const res = await registerRequest(userData);
-            console.log(res.data);
             setUser(res.data);
-            setIsAuthenticated(true);    
+            setIsAuthenticated(true);
         } catch (error) {
             console.error('Signup error:', error);
-            setErrors(error.response?.data || ['Error en el registro']);
+            setErrors(parseErrors(error, 'Error en el registro'));
         }
     }
 
     const signIn = async (userData) => {
         try {
             const res = await loginRequest(userData);
-            console.log(res);   
-            
-            setIsAuthenticated(true);
             setUser(res.data);
-
-            localStorage.setItem("userId", res.data.id);
+            setIsAuthenticated(true);
         } catch (error) {
             console.error('Login error:', error);
-            if(Array.isArray(error.response?.data)) {
-                return setErrors(error.response.data);
-            }
-            setErrors([error.response?.data?.message || 'Error en el login']);
+            setErrors(parseErrors(error, 'Error en el login'));
         }
     }
 
-    // ✅ Verificar token periódicamente y al recargar
+    const logout = async () => {
+        try {
+            await logoutRequest();
+        } catch (error) {
+            console.error('Logout error:', error);
+        } finally {
+            clearSession();
+            setErrors([]);
+        }
+    };
+
+    // Al cargar la app, el servidor decide si la cookie sigue siendo válida
     useEffect(() => {
         const checkAuth = async () => {
-            const cookies = Cookies.get();
-            const savedUser = localStorage.getItem('authUser');
-
-            if (!cookies.token && !savedUser) {
-                setIsAuthenticated(false);
+            if (!Cookies.get('token')) {
                 setLoading(false);
-                setUser(null);
                 return;
             }
-
             try {
-                // Si hay cookie, verificar con el servidor
-                if (cookies.token) {
-                    const res = await verifyTokenRequest();
-                    if (!res.data) {
-                        throw new Error('Token inválido');
-                    }
-                    setUser(res.data);
-                    setIsAuthenticated(true);
-                }
-                // Si no hay cookie pero hay usuario guardado, mantener el estado
-                else if (savedUser) {
-                    setUser(JSON.parse(savedUser));
-                    setIsAuthenticated(true);
-                }
-            } catch (error) {
-                console.error('Auth check error:', error);
-                // Limpiar todo si el token es inválido
-                Cookies.remove('token');
-                localStorage.removeItem('authUser');
-                localStorage.removeItem('isAuthenticated');
-                setIsAuthenticated(false);
-                setUser(null);
+                const res = await verifyTokenRequest();
+                setUser(res.data);
+                setIsAuthenticated(true);
+            } catch {
+                clearSession();
             } finally {
                 setLoading(false);
             }
@@ -113,39 +84,20 @@ export const AuthProvider = ({ children }) => {
         checkAuth();
     }, []);
 
-    // ✅ Verificar token cada 5 minutos para mantener sesión
+    // Verificar token cada 5 minutos para detectar sesiones expiradas
     useEffect(() => {
+        if (!isAuthenticated) return;
         const interval = setInterval(async () => {
-            const cookies = Cookies.get();
-            if (cookies.token && isAuthenticated) {
-                try {
-                    await verifyTokenRequest();
-                } catch (error) {
-                    console.log('Session expired, logging out...');
-                    logout();
-                }
+            try {
+                await verifyTokenRequest();
+            } catch {
+                console.log('Session expired, logging out...');
+                clearSession();
             }
-        }, 300000); // 5 minutos
+        }, 300000);
 
         return () => clearInterval(interval);
     }, [isAuthenticated]);
-
-    const logout = async () => {
-        try {
-            await logoutRequest();
-        } catch (error) {
-            console.error('Logout error:', error);
-        } finally {
-            // Limpiar todo siempre
-            Cookies.remove('token');
-            localStorage.removeItem('authUser');
-            localStorage.removeItem('isAuthenticated');
-            localStorage.removeItem('userId');
-            setUser(null);
-            setIsAuthenticated(false);
-            setErrors([]);
-        }
-    };
 
     useEffect(() => {
         if (errors.length > 0) {
@@ -158,15 +110,15 @@ export const AuthProvider = ({ children }) => {
 
     return (
         <AuthContext.Provider value={{
-            signup, 
+            signup,
             signIn,
-            logout, // ✅ Exportar logout
+            logout,
             loading,
             user,
             isAuthenticated,
             errors
         }}>
-            {children}  
+            {children}
         </AuthContext.Provider>
     );
 }

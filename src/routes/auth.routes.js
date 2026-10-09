@@ -13,10 +13,9 @@ router.post('/login', validateSchema(loginSchema), login)
 router.post('/logout', logout)
 router.get('/profile', authRequired, profile)
 router.get('/verify', verifyTokenRequest);
-router.post('/add-favorite', addFavorite);
-router.get("/favorites/:userId", getFavorites);
-// En auth.routes.js
-router.delete('/favorites/:userId/:pokemonId', deleteFavorite);
+router.post('/add-favorite', authRequired, addFavorite);
+router.get("/favorites", authRequired, getFavorites);
+router.delete('/favorites/:pokemonId', authRequired, deleteFavorite);
 
 
 

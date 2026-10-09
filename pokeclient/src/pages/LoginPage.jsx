@@ -1,74 +1,69 @@
 import { useForm } from "react-hook-form";
 import { useAuth } from "../context/AuthContext.jsx";
 import { Link, useNavigate} from "react-router-dom";
-import { useEffect } from "react"; // Importamos useEffect
+import { useEffect } from "react";
+import { FaArrowLeft } from "react-icons/fa";
+import logo from "../assets/logo.png";
 
 function LoginPage() {
   const { register, handleSubmit, formState: { errors } } = useForm();
-
-  const {signIn, errors: signInErrors} = useAuth(); 
-  const { isAuthenticated } = useAuth(); // Asegúrate de que tu AuthContext provea isAuthenticated
+  const { signIn, isAuthenticated, errors: signInErrors } = useAuth();
   const navigate = useNavigate();
 
-  // Efecto para redirigir si está autenticado
   useEffect(() => {
     if (isAuthenticated) {
       navigate("/");
-      
     }
   }, [isAuthenticated, navigate]);
 
   const onSubmit = handleSubmit((data) => {
-    signIn(data); // signIn actualizará isAuthenticated si el login es exitoso
+    signIn(data);
   });
-  return (
-    <div className="flex h-[calc(115vh-100px)] items-center justify-center  ">
 
-      <div className="bg-zinc-50 position:absolute top-1/2 left-1/2 w-full max-w-md p-10 rounded-md shadow-lg">
+  return (
+    <div className="auth-page">
+      <Link to="/" className="auth-back">
+        <FaArrowLeft /> Volver al inicio
+      </Link>
+
+      <div className="auth-card">
         {signInErrors.map((error, i) => (
-            <div className="bg-red-500 text-white text-center p-2 rounded-md mb-2" key={i}>
+            <div className="bg-red-500 text-white text-center p-2 rounded-xl mb-3 text-sm" key={i}>
               {error}
             </div>
         ))}
         <div className="card-header">
-          <img 
-            src="https://raw.githubusercontent.com/PokeAPI/media/master/logo/pokeapi_256.png" 
-            alt="pokeapi" 
-            className="logo"
-          />
-          <h1 className="title">POKEDEX WEB</h1>
-          <p className="p">Log in to your Pokedex Web account</p>
+          <Link to="/">
+            <img src={logo} alt="Pokédex Web" className="logo" />
+          </Link>
+          <h1 className="title">¡Bienvenido!</h1>
+          <p className="p">Inicia sesión en tu cuenta de Pokédex Web</p>
         </div>
-        
+
         <form onSubmit={onSubmit}>
           <input
             type="email"
             {...register("email", { required: true})}
-            className="w-full bg-zinc-700 text-white px-4 py-2 rounded-md my-2"
+            className="auth-input"
             placeholder="Email"
           />
-          {errors.email && (
-            <p className="text-red-500">Please enter a valid email</p>
-          )}
+          {errors.email && <p className="auth-error">Introduce un email válido</p>}
 
           <input
             type="password"
             {...register("password", { required: true })}
-            className="w-full bg-zinc-700 text-white px-4 py-2 rounded-md my-2xtBox"
-            placeholder="Password"
+            className="auth-input"
+            placeholder="Contraseña"
           />
-          {errors.password && (
-            <p className="text-red-500">Password is required</p>
-          )}
+          {errors.password && <p className="auth-error">La contraseña es obligatoria</p>}
 
           <button className="buttonR" type="submit">
-            Login
+            Iniciar sesión
           </button>
-          
         </form>
-        <p className="flex gap-x-2 justify-between bg-zinc text-zinc-500"> 
-            Don´t have an account? <Link to="/register" className="text-blue-500 hover:text-blue-700">Sign up</Link>
-        </p> 
+        <p className="text-center text-sm text-zinc-500">
+            ¿No tienes cuenta? <Link to="/register" className="font-semibold text-[var(--poke-red)] hover:underline">Regístrate</Link>
+        </p>
       </div>
     </div>
   );

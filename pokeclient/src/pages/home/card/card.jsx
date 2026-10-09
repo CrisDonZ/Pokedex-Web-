@@ -1,109 +1,65 @@
-import React from "react";
 import css from "./card.module.scss";
-import { useEffect } from "react"; 
 import { useState } from "react";
-import axios from "axios";
-import { URL_POKEMON, URL_POKEMON_SPECIE } from "../../../api/apiRest";
+import { FaHeart, FaRegHeart } from "react-icons/fa";
+import { addFavoriteRequest } from "../../../api/auth";
+import { useAuth } from "../../../context/AuthContext";
 
-export default function Card({ card }) {
-    const [itemPokemon, setItemPokemon] = useState({});
-    const [itemSpecie, setItemSpecie] = useState({});
+// Colores suaves de fondo según el color de la especie en la PokeAPI
+const SPECIES_BG = {
+    black: "#d6d6d6",
+    blue: "#dbe8fb",
+    brown: "#eedfd2",
+    gray: "#e7e7ea",
+    green: "#dcf3e3",
+    pink: "#fbe1ec",
+    purple: "#ece0f7",
+    red: "#fde0dc",
+    white: "#f3f4f6",
+    yellow: "#fdf5cc",
+};
 
-    // URL base del backend en Render
-    const API_BASE_URL = "https://pokedex-web-z4yg.onrender.com/api";
-
-    useEffect(() => {
-        const dataPokemon = async () => {
-            const api = await axios.get(`${URL_POKEMON}/${card.name}`);
-            setItemPokemon(api.data);
-        }
-        dataPokemon()
-    }, [card]);
-
-    useEffect(() => {
-        const dataSpecie = async () => {
-            const URL = card.url.split("/");
-            const api = await axios.get(`${URL_POKEMON_SPECIE}/${URL[6]}`);
-            setItemSpecie({
-                url_specie: api?.data?.evolution_chain,
-                data: api?.data,
-            });
-        }
-        dataSpecie()
-    }, [card]);
-
-    let pokemonId = itemPokemon?.id?.toString();
-
-    if (pokemonId?.length === 1) {
-        pokemonId = "N.° 00" + pokemonId;
-    } else if (pokemonId?.length === 2) {
-        pokemonId = "N.° 0" + pokemonId;
-    } else if (pokemonId?.length === 3){
-        pokemonId = "N.° " + pokemonId;
-    }
+export default function Card({ pokemon, isFavorite, onFavoriteAdded }) {
+    const { isAuthenticated } = useAuth();
+    const [status, setStatus] = useState(null);
 
     const handleAddFavorite = async () => {
-        const userId = localStorage.getItem("userId");
-        
-        // Verificar si el usuario está logueado
-        if (!userId) {
-            alert("Debes iniciar sesión para añadir favoritos");
-            return;
-        }
-
-        const favoritePokemon = {
-            id: itemPokemon.id,
-            name: itemPokemon.name,
-            image: itemPokemon.sprites?.other["official-artwork"]?.front_default
-        };
-
         try {
-            console.log("Añadiendo favorito:", {
-                userId,
-                pokemon: favoritePokemon
-            });
-            
-            // ✅ URL CORREGIDA - usa la de Render
-            const res = await axios.post(`${API_BASE_URL}/add-favorite`, {
-                userId,
-                pokemon: favoritePokemon
-            }, {
-                withCredentials: true
-            });
-            
-            console.log("Respuesta del servidor:", res.data);
-            alert("Pokémon añadido a favoritos");
+            await addFavoriteRequest({ id: pokemon.id, name: pokemon.name, image: pokemon.image });
+            onFavoriteAdded?.(pokemon.id);
+            setStatus(null);
         } catch (error) {
-            console.error("Error al añadir favorito:", error);
-            alert(error.response?.data?.message || "Error al añadir a favoritos");
+            setStatus(error.response?.data?.message || "Error al añadir a favoritos");
         }
     };
 
+    const favLabel = isFavorite ? "En favoritos" : "Añadir a favoritos";
+
     return(
         <div className={css.cardPoke}>
-            <img 
-                src={itemPokemon?.sprites?.other["official-artwork"]?.front_default} 
-                alt={itemPokemon.name} 
-                className={css.imgPoke}
-            />
-            <div className={`bg-${itemSpecie?.data?.color?.name} ${css.subCardPoke}`}>
-                <div className={css.cardInfo}>
-                    <strong className={css.idCard}>{pokemonId}</strong>
-                    <strong className={css.nameCard}>{itemPokemon.name}</strong>
-                </div>
-                
+            <div className={css.imageBox} style={{ background: SPECIES_BG[pokemon.color] || SPECIES_BG.gray }}>
+                <span className={css.idCard}>#{pokemon.id.toString().padStart(3, "0")}</span>
+                {/* Solo los usuarios con sesión pueden guardar favoritos */}
+                {isAuthenticated && (
+                    <button
+                        onClick={handleAddFavorite}
+                        disabled={isFavorite}
+                        className={`${css.favButton} ${isFavorite ? css.favActive : ""}`}
+                        title={favLabel}
+                        aria-label={favLabel}
+                    >
+                        {isFavorite ? <FaHeart /> : <FaRegHeart />}
+                    </button>
+                )}
+                <img src={pokemon.image} alt={pokemon.name} className={css.imgPoke} />
+            </div>
+            <div className={css.subCardPoke}>
+                <strong className={css.nameCard}>{pokemon.name.replace(/-/g, " ")}</strong>
                 <div className={css.cardType}>
-                    {itemPokemon?.types?.map((type, index) => {
-                        return(
-                            <div key={index} className={`color-${type.type.name} ${css.typeCard}`}>
-                                <strong>{type.type.name}</strong>
-                            </div>
-                        )
-                    })}
+                    {pokemon.types.map((type) => (
+                        <span key={type} className={`color-${type} ${css.typeCard}`}>{type}</span>
+                    ))}
                 </div>
-                <button onClick={handleAddFavorite} className={css.addFavoriteButton}>
-                    Añadir a favoritos
-                </button>
+                {status && <p className={css.status}>{status}</p>}
             </div>
         </div>
     )

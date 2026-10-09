@@ -1,103 +1,114 @@
-.idCard{
-    font-size: 15px;
-    font-weight: bold;
-    color: rgb(37, 37, 37);
-    background-color: white;
-    border-radius: 5px;
-    padding: 5px 10px;
-    border: 1px solid rgba(42, 42, 42, 0.2);
-    width: 80px;
-}
-.nameCard{
-    font-size: 25px;
-    font-weight: bold;
-    color: rgb(37, 37, 37);
-
-}
 .cardPoke{
-    border-radius: 10px;
-    width: 80%;
-    height: 225px;
-    margin-top: 80px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    position: relative;
-    transition: all 0.3s ease-in-out;
+    transition: transform 0.25s, box-shadow 0.25s;
 
     &:hover{
-        transform: scale(1.05);
-        transition-duration: 200ms;
-    
-        > img{
-            margin-top: -20px;
-            transform: scale(1.15);
-            transition-duration: 300ms;
-            filter: drop-shadow(1px 3px 0px rgba(0, 0, 0, 0.5));
-        }
-        
-        > .subCardPoke{
-            background: rgba(245, 245, 245, 0.938);
-            box-shadow:rgb(37, 37, 37) 2px 2px 5px 0px;
-            transition-duration: 300ms;
-        }
+        transform: translateY(-6px);
+        box-shadow: 0 20px 40px -14px rgba(31, 41, 51, 0.35);
+
+        .imgPoke{ transform: scale(1.08) rotate(-2deg); }
     }
 }
 
+.imageBox{
+    position: relative;
+    height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
+    // Silueta de Pokébola de fondo
+    &::before{
+        content: "";
+        position: absolute;
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        border: 14px solid rgba(255, 255, 255, 0.55);
+        background: linear-gradient(to bottom, transparent 46%, rgba(255, 255, 255, 0.55) 46% 54%, transparent 54%);
+    }
+}
 
 .imgPoke{
-    width: 180px;
-    margin: 0 auto;
-    z-index: 20;
-    transition: all 0.3s ease-in-out;
+    position: relative;
+    width: 160px;
+    height: 160px;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.2));
+    transition: transform 0.3s;
+}
+
+.idCard{
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 2;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 999px;
+    padding: 3px 10px;
+}
+
+.favButton{
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    color: var(--poke-red);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    transition: transform 0.15s, background 0.2s, color 0.2s;
+
+    &:hover:not(:disabled){
+        transform: scale(1.1);
+        background: var(--poke-red);
+        color: white;
+    }
+}
+.favActive{
+    cursor: default;
 }
 
 .subCardPoke{
-    position: absolute;
-    border-radius: 10px;
-    min-height: 200px;
-    padding: 15px;
-    width: 100%;
-    margin-top: 100px;
-    padding-top: 15px;
-    border: 1px solid rgba(42, 42, 42, 0.2);
-
+    padding: 14px 16px 18px;
 }
-
-.cardInfo{
-    margin-top: 60px;
-    display: flex;
-    flex-direction: column;
-    justify-content: left;
+.nameCard{
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--ink);
     text-transform: capitalize;
+    margin-bottom: 8px;
 }
 .cardType{
     display: flex;
-    gap: 4px;
-    font-size: 20px;
-    color: rgb(37, 37, 37);
-    text-transform: capitalize;
+    gap: 6px;
+    flex-wrap: wrap;
 }
 .typeCard{
-    font-size: 15px;
-    border-radius: 5px;
-    color: white ;
-    text-align: center;
-    border: 1px solid rgba(42, 42, 42, 0.2);
-    padding: 2px 15px;
-}
-.addFavoriteButton {
-    background-color: #e74c3c;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border-radius: 999px;
     color: white;
-    border: none;
-    padding: 0.5rem 1rem;
-    border-radius: 8px;
-    cursor: pointer;
-    margin-top: 0.5rem;
-    transition: background-color 0.3s ease;
-
-    &:hover {
-        background-color: #c0392b;
-    }
+    padding: 3px 12px;
+    text-transform: capitalize;
 }
-
+.status{
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: var(--poke-red);
+}

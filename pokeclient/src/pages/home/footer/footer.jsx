@@ -8,8 +8,8 @@ export default function Footer(){
         <div className={css.BlackFooter}>
             <div className={css.FooterInfo}>
                 <div className={css.Info}>
-                    <h1 className="text-3xl font-bold">The pokemon Company</h1>
-                    <ul className="text-lg">
+                    <h1>The Pokémon Company</h1>
+                    <ul>
                         <li><a href="https://www.pokemon.com/el/noticias-pokemon">Novedades</a></li>
                         <li><a href="http://parents.pokemon.com/es-mx/" >Guía para padres pokemon</a></li>
                         <li><a href="http://parents.pokemon.com/es-mx/" >Servicio de atención al cliente</a></li>
@@ -28,9 +28,9 @@ export default function Footer(){
 
                 </div>
                 <div className={css.Info3}>
-                    <h1 className="font-bold text-3xl">Legal</h1>
-                    <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. </p>
-                    <a className="font-extralight text-xs" href="https://www.pokemon.com/el/legal/terminos-de-uso">Terminos de uso</a>
+                    <h1>Legal</h1>
+                    <p>Sitio de fans sin fines comerciales. Datos obtenidos de PokeAPI.</p>
+                    <a className="font-extralight text-xs" href="https://www.pokemon.com/el/legal/terminos-de-uso">Términos de uso</a>
 
                 </div>
             </div>
