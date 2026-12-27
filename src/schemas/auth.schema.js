@@ -26,6 +26,25 @@ export const loginSchema = z.object({
     .min(6, {message: "Password must be at least 6 characters long",})
 });
 
+export const resendSchema = z.object({
+    email: z.string({
+        required_error: "Email is required",
+    })
+    .email({message: "Invalid email address",}),
+});
+
+export const verifyEmailSchema = z.object({
+    email: z.string({
+        required_error: "Email is required",
+    })
+    .email({message: "Invalid email address",}),
+
+    code: z.string({
+        required_error: "Code is required",
+    })
+    .regex(/^[0-9]{4}$/, {message: "El código debe tener 4 dígitos",}),
+});
+
 export const addFavoriteSchema = z.object({
     userId: z.string({
         required_error: "User ID is required",

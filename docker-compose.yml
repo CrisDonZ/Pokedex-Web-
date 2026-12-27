@@ -18,6 +18,12 @@ services:
       MONGO_URI: mongodb://mongo:27017/pokedex
       TOKEN_SECRET: ${TOKEN_SECRET:-change-me-in-production}
       CORS_ORIGIN: http://localhost:8080
+      # Opcionales: sin ellas no hay correo de verificación ni captcha (ver .env.example)
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      TURNSTILE_HOSTNAMES: ${TURNSTILE_HOSTNAMES:-}
     depends_on:
       mongo:
         condition: service_healthy

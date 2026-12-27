@@ -5,6 +5,7 @@ import { AuthProvider } from "./context/AuthContext.jsx";
 import Pokedex from "./pages/home/layout/Pokedex.jsx";
 import HomePage from "./pages/Inicio/HomePage.jsx";
 import UserPage from "./pages/userPage/UserPage.jsx";
+import VerifyCodePage from "./pages/VerifyCodePage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 
@@ -16,6 +17,7 @@ function App () {
           <Route path="/" element={<HomePage/>} />
           <Route path="/Login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage/>} />
+          <Route path="/verify-email" element={<VerifyCodePage/>} />
           <Route path="/pokedex" element={<Pokedex/>} />
 
           <Route element={<ProtectedRoute/>}>

@@ -2,13 +2,60 @@ import User from "../models/users.model.js";
 import bcrypt from "bcryptjs";
 import {createAccessToken} from "../libs/jwt.js";
 import jwt from "jsonwebtoken";
-import { TOKEN_SECRET, cookieOptions } from "../config.js";
+import { TOKEN_SECRET, cookieOptions, mailEnabled } from "../config.js";
+import { DAY_MS, secondsUntilSend, sendVerification, setRegistrantCookie } from "../libs/verification.js";
 
 /*Controladores para un sistema de autenticación básico.*/
+// Registro con verificación de correo: crea la cuenta sin abrir sesión.
+// Una cuenta sin verificar no reserva el correo: un registro nuevo la sustituye. Tampoco reserva el
+// nombre de usuario pasadas 24 h. Solo puede activarla quien hizo el último registro (ver setRegistrantCookie).
+const registerPending = async (req, res) => {
+    const {email, password} = req.body;
+    const username = req.body.username.trim();
+    const duplicated = field => res.status(400).json([`A user with this ${field} already exists`]);
+
+    // Una sola cuenta por correo aunque cambien las mayúsculas, también con registros simultáneos.
+    // Se pide aquí para no depender de que el índice ya exista al arrancar; si existe, no hace nada.
+    // Es "sparse": las cuentas anteriores, sin emailKey, quedan fuera y no pueden impedir que se cree.
+    await User.collection.createIndex({ emailKey: 1 }, { unique: true, sparse: true });
+
+    // Esta búsqueda sí incluye las cuentas anteriores
+    const sameEmail = await User.find({ email }).collation({ locale: "en", strength: 2 });
+    if(sameEmail.some(user => user.emailVerified !== false)) return duplicated("email");
+    const pending = sameEmail[0];
+
+    const sameUsername = await User.findOne({ username });
+    if(sameUsername && !sameUsername._id.equals(pending?._id)) {
+        const { deletedCount } = await User.deleteOne({
+            _id: sameUsername._id,
+            emailVerified: false,
+            updatedAt: { $lt: new Date(Date.now() - DAY_MS) },
+        });
+        if(!deletedCount) return duplicated("username");
+    }
+
+    const account = { username, email, emailKey: email.toLowerCase(), password: await bcrypt.hash(password, 10) };
+    // El filtro evita cambiar la contraseña de una cuenta que se acabe de verificar
+    const user = pending
+        ? await User.findOneAndUpdate({ _id: pending._id, emailVerified: false }, account, { new: true, runValidators: true })
+        : await User.create({ ...account, emailVerified: false });
+    if(!user) return duplicated("email");
+
+    // La cuenta ya existe: si el envío falla, se puede pedir otro código
+    const emailStatus = await sendVerification(user._id).catch(error => {
+        console.error("Verification email failed:", error.name);
+        return "failed";
+    });
+    setRegistrantCookie(res, user);
+    return res.status(201).json({ verificationRequired: true, email: user.email, emailStatus, retryAfter: await secondsUntilSend(user._id) });
+};
+
 // Registro de usuario
 export const register = async (req, res) =>{
     const {username, email, password} = req.body;
     try{
+        if(mailEnabled) return await registerPending(req, res);
+
         const userFound = await User.findOne({ $or: [{ email }, { username }] })
         if(userFound) {
             const field = userFound.email === email ? "email" : "username";
@@ -38,7 +85,7 @@ export const register = async (req, res) =>{
         if(error.name === "ValidationError") throw error; // 400 en errorHandler
         // Choque con el índice único: otro registro se adelantó o solo difería en espacios
         if(error.code === 11000) {
-            const field = Object.keys(error.keyPattern)[0];
+            const field = error.keyPattern.username ? "username" : "email"; // email o emailKey
             return res.status(400).json([`A user with this ${field} already exists`]);
         }
         console.error(error);
@@ -60,6 +107,11 @@ export const login = async (req, res) => {
         const isMatch = await bcrypt.compare(password, userFound.password);
 
         if(!isMatch) return res.status(400).json({message: "Incorrect password"});
+
+        if(mailEnabled && userFound.emailVerified === false) {
+            setRegistrantCookie(res, userFound);
+            return res.status(403).json({code: "EMAIL_NOT_VERIFIED", retryAfter: await secondsUntilSend(userFound._id), message: "Tu correo está sin verificar. Escribe el código que te enviamos o pide uno nuevo"});
+        }
 
         const token = await createAccessToken({id: userFound._id});
 

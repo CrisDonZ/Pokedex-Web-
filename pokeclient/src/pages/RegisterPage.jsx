@@ -1,14 +1,18 @@
 import {useForm} from "react-hook-form"
 import { useAuth } from "../context/AuthContext.jsx";
-import  {useEffect} from "react";
+import  {useEffect, useState} from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FaArrowLeft } from "react-icons/fa";
+import { savePending } from "../api/pending.js";
+import Captcha from "../components/Captcha.jsx";
 import logo from "../assets/logo.png";
 
 function RegisterPage () {
     const {register, handleSubmit, formState:{errors, isSubmitting}} = useForm();
     const {signup, isAuthenticated, errors: registerErrors = []} = useAuth()
     const navigate = useNavigate()
+    const [captcha, setCaptcha] = useState(null)
+    const [attempt, setAttempt] = useState(0)
 
     useEffect(() => {
         if(isAuthenticated) {
@@ -16,7 +20,17 @@ function RegisterPage () {
         }
     }, [isAuthenticated, navigate]);
 
-    const onSubmit = handleSubmit(values => signup(values));
+    const onSubmit = handleSubmit(async values => {
+        const verification = await signup({...values, captchaToken: captcha});
+        if(verification) {
+            savePending(verification.email, verification.emailStatus, verification.retryAfter);
+            navigate("/verify-email");
+            return;
+        }
+        // El token del captcha ya se gastó: hace falta otro para reintentar
+        setCaptcha(null);
+        setAttempt(n => n + 1);
+    });
 
   return (
     <div className="auth-page">
@@ -53,7 +67,9 @@ function RegisterPage () {
               className="auth-input" placeholder="Contraseña"/>
               {errors.password && <p className="auth-error">La contraseña debe tener al menos 6 caracteres</p>}
 
-              <button className="buttonR" type="submit" disabled={isSubmitting}>
+              <Captcha key={attempt} onChange={setCaptcha} />
+
+              <button className="buttonR" type="submit" disabled={isSubmitting || captcha === null}>
                 {isSubmitting ? "Creando cuenta..." : "Registrarse"}
               </button>
               {isSubmitting && <p className="p text-center mb-3">Si el servidor estaba inactivo, puede tardar hasta un minuto.</p>}

@@ -13,3 +13,33 @@ export const CROSS_SITE_COOKIES = process.env.CROSS_SITE_COOKIES === "true";
 export const cookieOptions = CROSS_SITE_COOKIES
     ? { sameSite: "none", secure: true, httpOnly: false }
     : { sameSite: "lax", secure: false, httpOnly: false };
+
+// Correo de verificación (opcional): solo se activa si están las dos variables
+export const BREVO_API_KEY = process.env.BREVO_API_KEY?.trim();
+export const MAIL_FROM = process.env.MAIL_FROM?.trim();
+export const mailEnabled = Boolean(BREVO_API_KEY && MAIL_FROM);
+
+// Captcha de Cloudflare Turnstile (opcional): solo se activa si están las dos claves
+export const TURNSTILE_SITE_KEY = process.env.TURNSTILE_SITE_KEY?.trim();
+export const TURNSTILE_SECRET_KEY = process.env.TURNSTILE_SECRET_KEY?.trim();
+export const captchaEnabled = Boolean(TURNSTILE_SITE_KEY && TURNSTILE_SECRET_KEY);
+// Dominios de los frontends donde se puede resolver el captcha, separados por coma
+export const TURNSTILE_HOSTNAMES = (process.env.TURNSTILE_HOSTNAMES || "")
+    .split(",")
+    .map(h => h.trim())
+    .filter(Boolean);
+
+// Solo para pruebas con servidores simulados
+export const BREVO_API_URL = process.env.BREVO_API_URL || "https://api.brevo.com/v3/smtp/email";
+export const TURNSTILE_VERIFY_URL = process.env.TURNSTILE_VERIFY_URL || "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+
+// Una configuración a medias se desactiva: mejor que quede avisado al arrancar
+if (!mailEnabled && (BREVO_API_KEY || MAIL_FROM)) {
+    console.warn("Email verification disabled: set BREVO_API_KEY and MAIL_FROM");
+}
+if (!captchaEnabled && (TURNSTILE_SITE_KEY || TURNSTILE_SECRET_KEY)) {
+    console.warn("Captcha disabled: set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY");
+}
+if (captchaEnabled && TURNSTILE_HOSTNAMES.length === 0) {
+    console.warn("Captcha hostname is not checked: set TURNSTILE_HOSTNAMES");
+}

@@ -23,6 +23,17 @@ const userSchema = new mongoose.Schema({
     enum: ["user", "admin"],
     default: "user",
   },
+  // false solo mientras falta confirmar el correo; las cuentas sin este campo cuentan como verificadas
+  emailVerified: Boolean,
+  // Email en minúsculas de las cuentas creadas con verificación; las anteriores no lo tienen.
+  // Su índice único se crea en registerPending
+  emailKey: { type: String, select: false },
+  // Código de verificación vigente: se guarda su HMAC, nunca el código
+  verifyCode: { type: String, select: false },
+  verifyExpires: { type: Date, select: false },
+  verifyAttempts: { type: Number, select: false },
+  // Fechas de los últimos envíos, para limitar cuántos códigos se piden
+  verifySends: { type: [Date], default: undefined, select: false },
   favorites: {
     type: [
       {

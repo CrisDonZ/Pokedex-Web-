@@ -3,6 +3,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { Link, useNavigate} from "react-router-dom";
 import { useEffect } from "react";
 import { FaArrowLeft } from "react-icons/fa";
+import { savePending } from "../api/pending.js";
 import logo from "../assets/logo.png";
 
 function LoginPage() {
@@ -16,7 +17,13 @@ function LoginPage() {
     }
   }, [isAuthenticated, navigate]);
 
-  const onSubmit = handleSubmit((data) => signIn(data));
+  const onSubmit = handleSubmit(async (data) => {
+    const verification = await signIn(data);
+    if (verification) {
+      savePending(data.email, "login", verification.retryAfter);
+      navigate("/verify-email");
+    }
+  });
 
   return (
     <div className="auth-page">

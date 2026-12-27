@@ -28,7 +28,8 @@ export const loginLimiter = (req, res, next) => {
     entry.count++;
     res.on("finish", () => {
         if (res.statusCode === 200) attempts.delete(key);
-        else if (res.statusCode >= 500) entry.count--; // Un fallo del servidor no es culpa del usuario
+        // Un fallo del servidor no es culpa del usuario, y con 403 la contraseña era correcta (falta verificar el correo)
+        else if (res.statusCode >= 500 || res.statusCode === 403) entry.count--;
     });
     next();
 };

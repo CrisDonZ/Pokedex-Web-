@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import { registerRequest, loginRequest, verifyTokenRequest, logoutRequest } from "../api/auth.js";
+import { registerRequest, loginRequest, verifyTokenRequest, logoutRequest, verifyEmailRequest } from "../api/auth.js";
+import { parseErrors } from "../api/errors.js";
 import Cookies from "js-cookie";
 
 export const AuthContext = createContext();
@@ -9,14 +10,6 @@ export const useAuth = () => {
     if(!context) throw new Error("useAuth must be used within an AuthProvider")
     return context;
 }
-
-// Normaliza los errores del backend: zod devuelve un array, el resto { message }
-const parseErrors = (error, fallback) => {
-    const data = error.response?.data;
-    if (Array.isArray(data)) return data;
-    if (data?.message) return [data.message];
-    return [fallback];
-};
 
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
@@ -30,9 +23,11 @@ export const AuthProvider = ({ children }) => {
         setIsAuthenticated(false);
     };
 
+    // Devuelve los datos de la verificación si falta confirmar el correo: en ese caso no hay sesión
     const signup = async (userData) => {
         try {
             const res = await registerRequest(userData);
+            if (res.data.verificationRequired) return res.data;
             setUser(res.data);
             setIsAuthenticated(true);
         } catch (error) {
@@ -41,14 +36,28 @@ export const AuthProvider = ({ children }) => {
         }
     }
 
+    // Devuelve los datos de la verificación si la contraseña es correcta pero falta confirmar el correo
     const signIn = async (userData) => {
         try {
             const res = await loginRequest(userData);
             setUser(res.data);
             setIsAuthenticated(true);
         } catch (error) {
+            if (error.response?.data?.code === 'EMAIL_NOT_VERIFIED') return error.response.data;
             console.error('Login error:', error);
             setErrors(parseErrors(error, 'Error en el login'));
+        }
+    }
+
+    // Activa la cuenta e inicia sesión. Devuelve el mensaje de error, o null si fue bien
+    const verifyEmail = async (data) => {
+        try {
+            const res = await verifyEmailRequest(data);
+            setUser(res.data);
+            setIsAuthenticated(true);
+            return null;
+        } catch (error) {
+            return parseErrors(error, 'No se pudo activar la cuenta. Inténtalo de nuevo').join('. ');
         }
     }
 
@@ -112,6 +121,7 @@ export const AuthProvider = ({ children }) => {
         <AuthContext.Provider value={{
             signup,
             signIn,
+            verifyEmail,
             logout,
             loading,
             user,
