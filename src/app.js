@@ -29,6 +29,12 @@ app.get("/", (req, res) => {
     });
 });
 
+// Las respuestas dependen de la sesión: ningún navegador ni proxy debe guardarlas
+app.use("/api", (req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+});
+
 // Rutas API
 app.use("/api", authRoutes);
 app.use("/api", taskRoutes);

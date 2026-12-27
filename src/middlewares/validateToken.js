@@ -1,13 +1,13 @@
-import jwt from 'jsonwebtoken';
-import { TOKEN_SECRET } from '../config.js';
+import { asyncHandler } from './error.middleware.js';
+import { getSession } from '../libs/session.js';
 
-export const authRequired = (req, res, next) => {
+export const authRequired = asyncHandler(async (req, res, next) => {
     const {token} = req.cookies;
     if(!token) 
         return res.status(401).json({message: "No token, autorización denegada"});
-        jwt.verify(token, TOKEN_SECRET, (err, user) => {
-            if(err) return res.status(401).json({message: "Invalid token"});
-            req.user = user;
-            next();
-        });    
-};
+
+    const user = await getSession(token);
+    if(!user) return res.status(401).json({message: "Invalid token"});
+    req.user = user;
+    next();
+});

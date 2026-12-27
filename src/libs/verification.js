@@ -25,10 +25,9 @@ export const hashCode = (userId, code) => hmac(`code:${userId}:${code}`);
 // el código que recibe. Cambia con la contraseña y no sirve como sesión.
 const registrantKey = (user) => hmac(`registrant:${user._id}:${user.password}`);
 const COOKIE = "pending";
-const registrantCookie = { ...cookieOptions, httpOnly: true };
 export const setRegistrantCookie = (res, user) =>
-    res.cookie(COOKIE, registrantKey(user), { ...registrantCookie, maxAge: DAY_MS });
-export const clearRegistrantCookie = (res) => res.clearCookie(COOKIE, registrantCookie);
+    res.cookie(COOKIE, registrantKey(user), { ...cookieOptions, maxAge: DAY_MS });
+export const clearRegistrantCookie = (res) => res.clearCookie(COOKIE, cookieOptions);
 export const isRegistrant = (req, user) => safeEqual(req.cookies[COOKIE], registrantKey(user));
 
 // Sin distinguir mayúsculas, igual que el registro

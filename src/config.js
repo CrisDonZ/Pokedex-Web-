@@ -10,9 +10,12 @@ export const CORS_ORIGIN = (process.env.CORS_ORIGIN || "http://localhost:5173,ht
 // true cuando frontend y backend están en dominios distintos sobre HTTPS (p. ej. Render)
 export const CROSS_SITE_COOKIES = process.env.CROSS_SITE_COOKIES === "true";
 
+// Las cookies solo viajan por HTTPS salvo que se desactive para servir por http (Docker o desarrollo local)
+const COOKIE_SECURE = process.env.COOKIE_SECURE !== "false";
+
 export const cookieOptions = CROSS_SITE_COOKIES
-    ? { sameSite: "none", secure: true, httpOnly: false }
-    : { sameSite: "lax", secure: false, httpOnly: false };
+    ? { sameSite: "none", secure: true, httpOnly: true }
+    : { sameSite: "lax", secure: COOKIE_SECURE, httpOnly: true };
 
 // Correo de verificación (opcional): solo se activa si están las dos variables
 export const BREVO_API_KEY = process.env.BREVO_API_KEY?.trim();

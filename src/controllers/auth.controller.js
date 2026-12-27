@@ -1,8 +1,8 @@
 import User from "../models/users.model.js";
 import bcrypt from "bcryptjs";
 import {createAccessToken} from "../libs/jwt.js";
-import jwt from "jsonwebtoken";
-import { TOKEN_SECRET, cookieOptions, mailEnabled } from "../config.js";
+import { getSession, revokeSession } from "../libs/session.js";
+import { cookieOptions, mailEnabled } from "../config.js";
 import { DAY_MS, secondsUntilSend, sendVerification, setRegistrantCookie } from "../libs/verification.js";
 
 /*Controladores para un sistema de autenticación básico.*/
@@ -134,7 +134,15 @@ export const login = async (req, res) => {
 
 export const logout = async (req, res) => {
     res.cookie('token', "", { ...cookieOptions, expires: new Date(0) })
-    
+
+    try {
+        await revokeSession(req.cookies.token);
+    } catch (error) {
+        // El navegador pierde la cookie igualmente, pero el token sigue valiendo hasta caducar
+        console.error(error);
+        return res.status(500).json({code: "SESSION_NOT_REVOKED", message: "Has salido en este navegador, pero no se pudo anular la sesión en el servidor. Caducará sola en menos de 24 horas"});
+    }
+
     return res.sendStatus(200);   
 };
 
@@ -161,15 +169,14 @@ export const verifyTokenRequest = async (req, res) => {
 
     if(!token) return res.sendStatus(401);
 
-    let user;
-    try {
-        user = jwt.verify(token, TOKEN_SECRET);
-    } catch {
-        return res.sendStatus(401);
-    }
+    const user = await getSession(token);
+    if(!user) return res.sendStatus(401);
 
     const userFound = await User.findById(user.id)
     if(!userFound) return res.status(401).json({message: "User not found"});
+
+    // Los tokens sin jti son anteriores a la cookie httpOnly: se reenvía el mismo, ya protegido
+    if(!user.jti) res.cookie("token", token, cookieOptions);
 
     return res.json({
         id: userFound._id,
