@@ -79,7 +79,8 @@
     }
 }
 .favActive{
-    cursor: default;
+    background: var(--poke-red);
+    color: white;
 }
 
 .subCardPoke{

@@ -17,6 +17,9 @@ const MIN_LOADING_MS = 600;
 // Extrae el número del Pokémon de su URL (".../pokemon/25/")
 const getIdFromUrl = (url) => Number(url.split("/").filter(Boolean).pop());
 
+// Ignora acentos, espacios, guiones y signos: "Mr. Mime" y "mr-mime" son lo mismo
+const normalize = (text) => text.normalize("NFD").replace(/[^a-z0-9]/g, "");
+
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 // Espera a que la imagen esté en la caché del navegador (máx. 5 s para no bloquear la página)
@@ -100,8 +103,10 @@ export default function Pokedex(){
     const filtered = useMemo(() => {
         if (!search) return globalPokemon;
         const number = search.replace(/^#?0*/, "");
+        // "#25" busca solo por número
+        const name = search.startsWith("#") ? "" : normalize(search);
         return globalPokemon.filter(pokemon =>
-            pokemon.name.includes(search) || String(getIdFromUrl(pokemon.url)) === number);
+            (name && normalize(pokemon.name).includes(name)) || String(getIdFromUrl(pokemon.url)) === number);
     }, [globalPokemon, search]);
 
     const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -139,7 +144,12 @@ export default function Pokedex(){
         gridTop.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     };
 
-    const handleFavoriteAdded = (id) => setFavoriteIds(prev => new Set(prev).add(id));
+    const handleFavoriteChange = (id, isFavorite) => setFavoriteIds(prev => {
+        const next = new Set(prev);
+        if (isFavorite) next.add(id);
+        else next.delete(id);
+        return next;
+    });
 
     const resultsLabel = search
         ? `${filtered.length} resultado${filtered.length === 1 ? "" : "s"} para "${search}"`
@@ -182,7 +192,7 @@ export default function Pokedex(){
                             key={pokemon.id}
                             pokemon={pokemon}
                             isFavorite={favoriteIds.has(pokemon.id)}
-                            onFavoriteAdded={handleFavoriteAdded}
+                            onFavoriteChange={handleFavoriteChange}
                         />
                     ))}
                 </div>

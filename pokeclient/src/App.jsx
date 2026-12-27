@@ -1,10 +1,11 @@
-import { BrowserRouter, Routes, Route} from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route} from "react-router-dom";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import Pokedex from "./pages/home/layout/Pokedex.jsx";
 import HomePage from "./pages/Inicio/HomePage.jsx";
 import UserPage from "./pages/userPage/UserPage.jsx";
+import NotFoundPage from "./pages/NotFoundPage.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 
 function App () {
@@ -18,9 +19,11 @@ function App () {
           <Route path="/pokedex" element={<Pokedex/>} />
 
           <Route element={<ProtectedRoute/>}>
-            <Route path="/favorite" element={<h1>Favorites</h1>} />
+            <Route path="/favorite" element={<Navigate to="/userPage" replace />} />
             <Route path="/userPage" element={<UserPage/>} />
           </Route>
+
+          <Route path="*" element={<NotFoundPage/>} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

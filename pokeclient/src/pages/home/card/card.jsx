@@ -1,7 +1,7 @@
 import css from "./card.module.scss";
 import { useState } from "react";
 import { FaHeart, FaRegHeart } from "react-icons/fa";
-import { addFavoriteRequest } from "../../../api/auth";
+import { addFavoriteRequest, deleteFavoriteRequest } from "../../../api/auth";
 import { useAuth } from "../../../context/AuthContext";
 
 // Colores suaves de fondo según el color de la especie en la PokeAPI
@@ -18,21 +18,26 @@ const SPECIES_BG = {
     yellow: "#fdf5cc",
 };
 
-export default function Card({ pokemon, isFavorite, onFavoriteAdded }) {
+export default function Card({ pokemon, isFavorite, onFavoriteChange }) {
     const { isAuthenticated } = useAuth();
     const [status, setStatus] = useState(null);
+    const [saving, setSaving] = useState(false);
 
-    const handleAddFavorite = async () => {
+    const handleToggleFavorite = async () => {
+        setSaving(true);
         try {
-            await addFavoriteRequest({ id: pokemon.id, name: pokemon.name, image: pokemon.image });
-            onFavoriteAdded?.(pokemon.id);
+            if (isFavorite) await deleteFavoriteRequest(pokemon.id);
+            else await addFavoriteRequest({ id: pokemon.id, name: pokemon.name, image: pokemon.image });
+            onFavoriteChange?.(pokemon.id, !isFavorite);
             setStatus(null);
         } catch (error) {
-            setStatus(error.response?.data?.message || "Error al añadir a favoritos");
+            setStatus(error.response?.data?.message || "Error al actualizar favoritos");
+        } finally {
+            setSaving(false);
         }
     };
 
-    const favLabel = isFavorite ? "En favoritos" : "Añadir a favoritos";
+    const favLabel = isFavorite ? "Quitar de favoritos" : "Añadir a favoritos";
 
     return(
         <div className={css.cardPoke}>
@@ -41,9 +46,10 @@ export default function Card({ pokemon, isFavorite, onFavoriteAdded }) {
                 {/* Solo los usuarios con sesión pueden guardar favoritos */}
                 {isAuthenticated && (
                     <button
-                        onClick={handleAddFavorite}
-                        disabled={isFavorite}
+                        onClick={handleToggleFavorite}
+                        disabled={saving}
                         className={`${css.favButton} ${isFavorite ? css.favActive : ""}`}
+                        aria-pressed={isFavorite}
                         title={favLabel}
                         aria-label={favLabel}
                     >

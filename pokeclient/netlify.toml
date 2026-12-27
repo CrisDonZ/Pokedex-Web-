@@ -1,0 +1,19 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  VITE_API_URL = "/api"
+
+# API en el mismo dominio: la cookie de sesión funciona sin CORS
+[[redirects]]
+  from = "/api/*"
+  to = "https://pokedex-web-z4yg.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+# SPA: React Router maneja las rutas
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

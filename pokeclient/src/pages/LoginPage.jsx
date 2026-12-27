@@ -6,7 +6,7 @@ import { FaArrowLeft } from "react-icons/fa";
 import logo from "../assets/logo.png";
 
 function LoginPage() {
-  const { register, handleSubmit, formState: { errors } } = useForm();
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm();
   const { signIn, isAuthenticated, errors: signInErrors } = useAuth();
   const navigate = useNavigate();
 
@@ -16,9 +16,7 @@ function LoginPage() {
     }
   }, [isAuthenticated, navigate]);
 
-  const onSubmit = handleSubmit((data) => {
-    signIn(data);
-  });
+  const onSubmit = handleSubmit((data) => signIn(data));
 
   return (
     <div className="auth-page">
@@ -57,9 +55,10 @@ function LoginPage() {
           />
           {errors.password && <p className="auth-error">La contraseña es obligatoria</p>}
 
-          <button className="buttonR" type="submit">
-            Iniciar sesión
+          <button className="buttonR" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Entrando..." : "Iniciar sesión"}
           </button>
+          {isSubmitting && <p className="p text-center mb-3">Si el servidor estaba inactivo, puede tardar hasta un minuto.</p>}
         </form>
         <p className="text-center text-sm text-zinc-500">
             ¿No tienes cuenta? <Link to="/register" className="font-semibold text-[var(--poke-red)] hover:underline">Regístrate</Link>

@@ -6,7 +6,7 @@ import { FaArrowLeft } from "react-icons/fa";
 import logo from "../assets/logo.png";
 
 function RegisterPage () {
-    const {register, handleSubmit, formState:{errors}} = useForm();
+    const {register, handleSubmit, formState:{errors, isSubmitting}} = useForm();
     const {signup, isAuthenticated, errors: registerErrors = []} = useAuth()
     const navigate = useNavigate()
 
@@ -16,9 +16,7 @@ function RegisterPage () {
         }
     }, [isAuthenticated, navigate]);
 
-    const onSubmit = handleSubmit(async values => {
-      signup(values)
-    });
+    const onSubmit = handleSubmit(values => signup(values));
 
   return (
     <div className="auth-page">
@@ -43,9 +41,9 @@ function RegisterPage () {
         </div>
 
           <form onSubmit={onSubmit}>
-              <input type="text" {...register("username", {required: true})}
+              <input type="text" {...register("username", {required: true, minLength: 3})}
               className="auth-input" placeholder="Nombre de usuario"/>
-              {errors.username && <p className="auth-error">El nombre de usuario es obligatorio</p>}
+              {errors.username && <p className="auth-error">El nombre de usuario debe tener al menos 3 caracteres</p>}
 
               <input type="email" {...register("email", {required:true})}
               className="auth-input" placeholder="Email"/>
@@ -55,7 +53,10 @@ function RegisterPage () {
               className="auth-input" placeholder="Contraseña"/>
               {errors.password && <p className="auth-error">La contraseña debe tener al menos 6 caracteres</p>}
 
-              <button className="buttonR" type="submit">Registrarse</button>
+              <button className="buttonR" type="submit" disabled={isSubmitting}>
+                {isSubmitting ? "Creando cuenta..." : "Registrarse"}
+              </button>
+              {isSubmitting && <p className="p text-center mb-3">Si el servidor estaba inactivo, puede tardar hasta un minuto.</p>}
           </form>
           <p className="text-center text-sm text-zinc-500">
             ¿Ya tienes cuenta? <Link to="/login" className="font-semibold text-[var(--poke-red)] hover:underline">Inicia sesión</Link>

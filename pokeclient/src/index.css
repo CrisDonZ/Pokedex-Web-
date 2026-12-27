@@ -114,6 +114,7 @@ body::-webkit-scrollbar-track { background-color: var(--bg); }
 }
 .buttonR:hover{ background-color: var(--poke-red-dark); }
 .buttonR:active{ transform: scale(0.98); }
+.buttonR:disabled{ opacity: 0.7; cursor: wait; }
 
 .card-header{
     text-align: center;
