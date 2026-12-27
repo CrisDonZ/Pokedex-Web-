@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { register, login, logout, profile, verifyTokenRequest, addFavorite, getFavorites, deleteFavorite} from "../controllers/auth.controller.js";
 import { authRequired } from "../middlewares/validateToken.js";
+import { asyncHandler } from "../middlewares/error.middleware.js";
 import { validateSchema } from "../middlewares/validator.middleware.js";
 import { registerSchema } from "../schemas/auth.schema.js";
 import { loginSchema } from "../schemas/auth.schema.js";
@@ -8,14 +9,14 @@ import { loginSchema } from "../schemas/auth.schema.js";
 
 const router = Router();
 
-router.post('/register',validateSchema(registerSchema), register)
-router.post('/login', validateSchema(loginSchema), login)
-router.post('/logout', logout)
-router.get('/profile', authRequired, profile)
-router.get('/verify', verifyTokenRequest);
-router.post('/add-favorite', authRequired, addFavorite);
-router.get("/favorites", authRequired, getFavorites);
-router.delete('/favorites/:pokemonId', authRequired, deleteFavorite);
+router.post('/register',validateSchema(registerSchema), asyncHandler(register))
+router.post('/login', validateSchema(loginSchema), asyncHandler(login))
+router.post('/logout', asyncHandler(logout))
+router.get('/profile', authRequired, asyncHandler(profile))
+router.get('/verify', asyncHandler(verifyTokenRequest));
+router.post('/add-favorite', authRequired, asyncHandler(addFavorite));
+router.get("/favorites", authRequired, asyncHandler(getFavorites));
+router.delete('/favorites/:pokemonId', authRequired, asyncHandler(deleteFavorite));
 
 
 

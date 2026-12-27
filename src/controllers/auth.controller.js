@@ -35,8 +35,14 @@ export const register = async (req, res) =>{
             updatedAt: userSaved.updatedAt,
         });
     }catch(error){
-        console.log(error);
-        return res.status(500).json([error.message]);
+        if(error.name === "ValidationError") throw error; // 400 en errorHandler
+        // Choque con el índice único: otro registro se adelantó o solo difería en espacios
+        if(error.code === 11000) {
+            const field = Object.keys(error.keyPattern)[0];
+            return res.status(400).json([`A user with this ${field} already exists`]);
+        }
+        console.error(error);
+        return res.status(500).json(["Error registering user"]);
     }
 
 };
@@ -68,7 +74,8 @@ export const login = async (req, res) => {
 
     }
     catch(error){
-        return res.status(500).json({message: error.message});
+        console.error(error);
+        return res.status(500).json({message: "Error logging in"});
     }
 
 }
@@ -102,18 +109,21 @@ export const verifyTokenRequest = async (req, res) => {
 
     if(!token) return res.sendStatus(401);
 
-    jwt.verify(token, TOKEN_SECRET, async (err, user) => {
-        if(err) return res.sendStatus(401);
+    let user;
+    try {
+        user = jwt.verify(token, TOKEN_SECRET);
+    } catch {
+        return res.sendStatus(401);
+    }
 
-        const userFound = await User.findById(user.id)
-        if(!userFound) return res.status(401).json({message: "User not found"});
+    const userFound = await User.findById(user.id)
+    if(!userFound) return res.status(401).json({message: "User not found"});
 
-        return res.json({
-            id: userFound._id,
-            username: userFound.username,
-            email: userFound.email,
-            createdAt: userFound.createdAt,
-        });
+    return res.json({
+        id: userFound._id,
+        username: userFound.username,
+        email: userFound.email,
+        createdAt: userFound.createdAt,
     });
 };
 
@@ -135,8 +145,9 @@ export const addFavorite = async (req, res) => {
 
     return res.json({ message: 'Pokémon añadido a favoritos', favorites: user.favorites });
   } catch (error) {
-    console.error(error); // ✅ AÑADE ESTO PARA VER EL ERROR COMPLETO EN CONSOLA
-    return res.status(500).json({ message: 'Error al añadir favorito', error: error.message });
+    if (error.name === "ValidationError") throw error; // 400 en errorHandler
+    console.error(error);
+    return res.status(500).json({ message: 'Error al añadir favorito' });
   }
 };
 
@@ -149,7 +160,7 @@ export const getFavorites = async (req, res) => {
     res.json(user.favorites);
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Error al obtener favoritos", error: error.message });
+    res.status(500).json({ message: "Error al obtener favoritos" });
   }
 };
 
@@ -165,7 +176,8 @@ export const deleteFavorite = async (req, res) => {
 
     return res.json({ message: 'Pokémon eliminado de favoritos', favorites: user.favorites });
   } catch (error) {
-    return res.status(500).json({ message: 'Error al eliminar favorito', error: error.message });
+    console.error(error);
+    return res.status(500).json({ message: 'Error al eliminar favorito' });
   }
 };
 

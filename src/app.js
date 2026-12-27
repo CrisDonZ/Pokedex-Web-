@@ -6,6 +6,7 @@ import taskRoutes from "./routes/task.routes.js";
 import userRoutes from "./routes/user.routes.js";
 import cors from "cors";
 import { CORS_ORIGIN } from "./config.js";
+import { errorHandler } from "./middlewares/error.middleware.js";
 
 const app = express();
 
@@ -32,5 +33,7 @@ app.get("/", (req, res) => {
 app.use("/api", authRoutes);
 app.use("/api", taskRoutes);
 app.use("/api", userRoutes);
+
+app.use(errorHandler);
 
 export default app;

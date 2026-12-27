@@ -1,0 +1,21 @@
+# Frontend en Render. El backend (Pokedex-Web-) ya existe como servicio aparte.
+services:
+  - type: web
+    runtime: static
+    name: pokedex-web
+    branch: main
+    rootDir: pokeclient
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+    routes:
+      # API en el mismo dominio: la cookie de sesión funciona sin CORS (como nginx.conf en Docker)
+      - type: rewrite
+        source: /api/*
+        destination: https://pokedex-web-z4yg.onrender.com/api/*
+      # SPA: React Router maneja las rutas
+      - type: rewrite
+        source: /*
+        destination: /index.html

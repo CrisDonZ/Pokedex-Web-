@@ -17,6 +17,12 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  // Solo se cambia directamente en la base de datos; ningún endpoint lo modifica
+  role: {
+    type: String,
+    enum: ["user", "admin"],
+    default: "user",
+  },
   favorites: {
     type: [
       {
