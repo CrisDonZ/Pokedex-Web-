@@ -2,12 +2,15 @@ import logo from "../../../assets/logo.png";
 import css from "./header.module.scss"
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from "../../../context/AuthContext";
+import { hadSession } from "../../../api/sessionHint.js";
 import { FaHome, FaStar, FaUserAlt, FaFolder } from 'react-icons/fa';
 
 
 export default function Header() {
 
-    const {user} = useAuth();
+    const {user, loading} = useAuth();
+    // Con el servidor despertando, no muestra "Inicia sesión" a quien seguramente ya la tiene
+    const checking = loading && hadSession();
     const navigate = useNavigate();
     const { pathname } = useLocation();
 
@@ -34,9 +37,9 @@ export default function Header() {
                             <span>{label}</span>
                         </button>
                     ))}
-                    <button className={css.userButton} onClick={() => navigate(user ? '/userPage' : '/login')}>
+                    <button className={css.userButton} onClick={() => navigate(user || checking ? '/userPage' : '/login')}>
                         <FaUserAlt className={css.icon}/>
-                        <span>{user ? user.username : "Inicia sesión"}</span>
+                        <span>{user ? user.username : checking ? "Conectando..." : "Inicia sesión"}</span>
                     </button>
                 </div>
             </nav>

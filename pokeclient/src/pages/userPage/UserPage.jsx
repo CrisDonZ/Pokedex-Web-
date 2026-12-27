@@ -15,28 +15,45 @@ const UserPage = () => {
   const [favorites, setFavorites] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const handleLogout = async () => {
-    await logout();
+    setLoggingOut(true);
+    const failure = await logout();
+    if (failure) {
+      setError(failure);
+      setLoggingOut(false);
+      return;
+    }
     navigate("/login");
   };
 
+  // La cuenta puede cambiar con la página abierta, si se entra con otra en una segunda pestaña
+  const userId = user?.id;
   useEffect(() => {
+    let cancelled = false;
+    setFavorites([]);
+    setError(null);
+    setLoading(true);
+
     const fetchFavorites = async () => {
       try {
         const res = await getFavoritesRequest();
+        if (cancelled) return;
         // Filtrar los valores nulos del array de favoritos
         setFavorites(res.data.filter(fav => fav !== null));
       } catch (err) {
+        if (cancelled) return;
         console.error("Error al obtener favoritos:", err.response?.data || err.message);
         setError("No se pudieron cargar tus favoritos");
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchFavorites();
-  }, []);
+    return () => { cancelled = true; };
+  }, [userId]);
 
   const removeFavorite = async (pokemonId) => {
     try {
@@ -81,8 +98,8 @@ const UserPage = () => {
           <button className={css.menuItem} onClick={() => navigate('/pokedex')}>
             <FaFolder /> <span>Explorar Pokédex</span>
           </button>
-          <button className={`${css.menuItem} ${css.menuDanger}`} onClick={handleLogout}>
-            <FaSignOutAlt /> <span>Cerrar sesión</span>
+          <button className={`${css.menuItem} ${css.menuDanger}`} onClick={handleLogout} disabled={loggingOut}>
+            <FaSignOutAlt /> <span>{loggingOut ? "Cerrando..." : "Cerrar sesión"}</span>
           </button>
         </aside>
 

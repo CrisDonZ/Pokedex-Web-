@@ -56,7 +56,8 @@ const fetchDetails = async ({ name }) => {
 };
 
 export default function Pokedex(){
-    const { isAuthenticated } = useAuth();
+    const { user } = useAuth();
+    const userId = user?.id;
     const [globalPokemon, setGlobalPokemon] = useState([]);
     const [cards, setCards] = useState([]);
     const [loadingCards, setLoadingCards] = useState(true);
@@ -85,11 +86,16 @@ export default function Pokedex(){
     }, []);
 
     useEffect(() => {
-        if (!isAuthenticated) return;
+        let cancelled = false;
+        setFavoriteIds(new Set());
+        if (!userId) return;
         getFavoritesRequest()
-            .then(res => setFavoriteIds(new Set(res.data.filter(Boolean).map(f => f.id))))
+            .then(res => {
+                if (!cancelled) setFavoriteIds(new Set(res.data.filter(Boolean).map(f => f.id)));
+            })
             .catch(() => {});
-    }, [isAuthenticated]);
+        return () => { cancelled = true; };
+    }, [userId]);
 
     // Espera 300 ms tras dejar de escribir antes de buscar
     useEffect(() => {

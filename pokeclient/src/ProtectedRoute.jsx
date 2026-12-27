@@ -3,10 +3,10 @@ import { useAuth } from "./context/AuthContext";
 import PokeLoader from "./components/PokeLoader.jsx";
 
 function ProtectedRoute() {
-    const { loading, isAuthenticated } = useAuth();
+    const { loading, offline, isAuthenticated } = useAuth();
 
     if (loading) {
-        return <PokeLoader text="Verificando tu sesión..." fullScreen />;
+        return <PokeLoader text={offline ? "El servidor no responde. Reintentando..." : "Verificando tu sesión..."} fullScreen />;
     }
 
     if (!isAuthenticated) {
